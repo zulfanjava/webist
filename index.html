@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Special Gallery ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe6f2, #ffccff);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.2);
+        }
+
+        h1 {
+            color: #ff69b4;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .heart {
+            color: #ff69b4;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .instructions {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #555;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .folder-instructions {
+            background: #e6f7ff;
+            border: 2px solid #4da6ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .folder-instructions h3 {
+            color: #0066cc;
+            margin-bottom: 10px;
+        }
+
+        .folder-instructions code {
+            background: #f0f8ff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-info {
+            padding: 20px;
+        }
+
+        .photo-title {
+            font-size: 1.3rem;
+            color: #ff69b4;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .photo-date {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .photo-description {
+            color: #555;
+            font-size: 1rem;
+        }
+
+        /* Fullscreen Image Viewer */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.5);
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 105, 180, 0.8);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .modal-nav:hover {
+            background: rgba(255, 105, 180, 1);
+        }
+
+        .prev {
+            left: 20px;
+        }
+
+        .next {
+            right: 20px;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #ff69b4;
+        }
+
+        .modal-info {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            margin-top: 30px;
+        }
+
+        .message {
+            font-style: italic;
+            color: #ff69b4;
+            margin-top: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+            
+            .modal-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .prev {
+                left: 10px;
+            }
+            
+            .next {
+                right: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Your Special Moments <span class="heart">❤️</span></h1>
+            <p class="subtitle">A collection of your favorite memories</p>
+            <p>Click on any photo to view it larger</p>
+        </header>
+
+    
+
+        <div class="gallery" id="gallery">
+            <!-- Photos will be added here by JavaScript -->
+        </div>
+
+        <footer>
+            <p>Created with love for the most amazing person</p>
+            <p class="message">Every moment with you is a memory I cherish forever.</p>
+        </footer>
+    </div>
+
+    <!-- Fullscreen Image Viewer -->
+    <div class="modal" id="imageModal">
+        <span class="close" id="closeModal">&times;</span>
+        <button class="modal-nav prev" id="prevBtn">&#10094;</button>
+        <button class="modal-nav next" id="nextBtn">&#10095;</button>
+        <img class="modal-content" id="modalImage">
+        <div class="modal-info" id="modalInfo">
+            <h3 id="modalTitle"></h3>
+            <p id="modalDescription"></p>
+            <p id="modalDate"></p>
+        </div>
+    </div>
+
+    <script>
+        // Your photos - using local filenames
+        const photos = [
+            {
+                id: 1,
+                title: "Bella Hadid",
+                description: "lawanya anak tapir.",
+                imageUrl: "img1.jpg" // Woman in brown jacket at table
+            },
+            {
+                id: 2,
+                title: "Mikel jakson Mana ni",
+                description: "please la take care of yourself more then u already doing",
+                imageUrl: "img2.jpg" // Woman with long brown hair, denim jacket
+            },
+            {
+                id: 3,
+                title: "Ikah apa ? ",
+                description: "okei comel comel, tkle comel lagi ke",
+                imageUrl: "img3.jpg"
+            },
+            {
+                id: 4,
+                title: "elelelel malu eh",
+                description: "macam tak layan gig je ni layan lagu ii orang lawa",
+                imageUrl: "img4.jpg"
+            },
+            {
+                id: 5,
+                title: "Lawa gak eh u ni",
+                description: "savour every moment of your day bella hadid",
+                imageUrl: "img5.jpg"
+            },
+            {
+                id: 6,
+                title: "Damn sumpah lawa",
+                description: "michael jackson buat apa tuu",
+                imageUrl: "img6.jpg" // "DILARANG MEROKOK" sign
+            },
+            {
+                id: 7,
+                title: "Sian kene jadi independent women",
+                description: "Your too beatiful",
+                imageUrl: "img7.jpg" // Number chart
+            },
+            {
+                id: 8,
+                title: "Nanti dah lupakan i tgokla website ni",
+                description: "Another human being.",
+                imageUrl: "img8.jpg"
+            },
+            {
+                id: 9,
+                title: "the best women ever",
+                description: "You're the most beautiful person inside and out.",
+                imageUrl: "img9.jpg"
+            },
+            {
+                id: 10,
+                title: "love yourself more okei",
+                description: "gosh what a view.",
+                imageUrl: "img10.jpg"
+            }
+        ];
+
+        // Initialize the gallery
+        function initializeGallery() {
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+            
+            photos.forEach(photo => {
+                const photoCard = document.createElement('div');
+                photoCard.className = 'photo-card';
+                photoCard.setAttribute('data-id', photo.id);
+                
+                photoCard.innerHTML = `
+                    <img src="${photo.imageUrl}" alt="${photo.title}" 
+                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'; this.alt='Placeholder - ${photo.title}'">
+                    <div class="photo-info">
+                        <h3 class="photo-title">${photo.title}</h3>
+                        <p class="photo-date">${photo.date}</p>
+                        <p class="photo-description">${photo.description}</p>
+                    </div>
+                `;
+                
+                photoCard.addEventListener('click', () => openModal(photo.id));
+                gallery.appendChild(photoCard);
+            });
+        }
+
+        // Modal functionality
+        let currentPhotoIndex = 0;
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDescription = document.getElementById('modalDescription');
+        const modalDate = document.getElementById('modalDate');
+        const closeModal = document.getElementById('closeModal');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function openModal(photoId) {
+            currentPhotoIndex = photos.findIndex(photo => photo.id === photoId);
+            updateModal();
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateModal() {
+            const photo = photos[currentPhotoIndex];
+            modalImage.src = photo.imageUrl;
+            modalImage.alt = photo.title;
+            modalTitle.textContent = photo.title;
+            modalDescription.textContent = photo.description;
+            modalDate.textContent = photo.date;
+        }
+
+        function closeModalFunc() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function showPrev() {
+            currentPhotoIndex = (currentPhotoIndex - 1 + photos.length) % photos.length;
+            updateModal();
+        }
+
+        function showNext() {
+            currentPhotoIndex = (currentPhotoIndex + 1) % photos.length;
+            updateModal();
+        }
+
+        // Event listeners
+        closeModal.addEventListener('click', closeModalFunc);
+        prevBtn.addEventListener('click', showPrev);
+        nextBtn.addEventListener('click', showNext);
+
+        // Close modal when clicking outside the image
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModalFunc();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (modal.style.display === 'flex') {
+                if (e.key === 'Escape') closeModalFunc();
+                if (e.key === 'ArrowLeft') showPrev();
+                if (e.key === 'ArrowRight') showNext();
+            }
+        });
+
+        // Initialize the gallery when page loads
+        document.addEventListener('DOMContentLoaded', initializeGallery);
+
+        // Add a secret message in console
+        console.log("%c💖 For the most wonderful person in my life 💖", 
+            "color: #ff69b4; font-size: 18px; font-weight: bold;");
+        console.log("%cThis gallery was made with love just for you.", 
+            "color: #666; font-size: 14px;");
+        
+        // Check if images are loading
+        console.log("Looking for images: img1.jpg through img10.jpg");
+    </script>
+</body>
+</html>
